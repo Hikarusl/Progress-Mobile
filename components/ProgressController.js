@@ -9,7 +9,7 @@ export class ProgressController {
     HIDE_INPUT: 'data-js-controllers-hide'
   };
 
-  constructor(container, progressCircle, options) {
+  constructor({container, progressCircle, options}) {
     if (!(container instanceof HTMLElement)) {
       throw new Error('Container must be a valid HTMLElement');
     }

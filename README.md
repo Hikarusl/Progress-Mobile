@@ -2,9 +2,10 @@
 Основное предназначение блока отображать процесс выполнения процессов и их прогресс
 выполнения.
 
-Блок состоит из двух класстов, первый(`ProgressCircle`) предоставляет круглую 
-визуализацию и API для управления его состоянием, второй(`ProgressControllers`) 
-состоит из трех полей управления первым классом.
+Блок состоит из двух класстов:
+- `ProgressCircle` предоставляет круглую 
+визуализацию и API для управления его состоянием. Данный класс является самостоятельным и может быть переиспользован в других задачах.
+- `ProgressControllers` набор элементов управления классом ProgressCircle.
 
 ![Визуализация из ТЗ](./progress_tz.png)
 
@@ -12,7 +13,7 @@
 
 При создании класса генерируются уникальные стили с `namespace`.
 ```
-const progressCircle = new ProgressCircle(container, {
+const circle = new ProgressCircle(container, {
     namespace: 'progress',
     value: 30,
     animated: false,
@@ -20,16 +21,23 @@ const progressCircle = new ProgressCircle(container, {
     radius: '120px',
     animationSpeed: '2s'
   })
+  
+circle
+  .setValue(80).
+  .toggleAnimated()
+  .toggleAnimated()
+  .toggleVisibility()
 ```
 Настроить конфигурацию можно через второй аргумент options.
 
 | Параметр  |                    Описание                     | тип переменной | Значение по умолчанию |
 |:---------:|:-----------------------------------------------:|----------------|:---------------------:|
-| `namespace` | Уникальный префикс                              | String         | progress              |
-|   `value`   | Значение на блоке                               | Number         | 30                    |
-| `animated`  | Включена ли анимация                            | Boolean        | false                 |
-|  `hidden`   | Отвечает за скрытие элемента                    | Boolean        | false                 |
-|  `styles`   | Содержит переменные для изменения внешнего вида | Object         | {}                    |
+| `namespace` | Уникальный префикс                              | String         |       progress        |
+|   `value`   | Значение на блоке                               | Number         |          30           |
+| `animated`  | Включена ли анимация                            | Boolean        |         false         |
+|  `hidden`   | Отвечает за скрытие элемента                    | Boolean        |         false         |
+|  `styles`   | Содержит переменные для изменения внешнего вида | Object         |          {}           |
+|    `instanceId`    |          Идентификатор для js атрибута          | String         |   'progress-12345'    |
 
 В styles можно задать следующие параметры:
 
@@ -42,7 +50,8 @@ const progressCircle = new ProgressCircle(container, {
 | `animationSpeed` | Период анимации         | 1s                    |
 | `transition`     | Длительность обновления | 0.3s                  |
 
-### API для управления классом
+
+### API для управления классом ProgressCircle
 Состояние экземпляра класса характеризуется тремя свойствами: value, animated, hidden.
 
 - Путём задания `value` можно управлять размером дуги, отражающей некоторый параметр или прогресс процесс. Начало
@@ -61,3 +70,56 @@ const progressCircle = new ProgressCircle(container, {
 - `hide()` / `show()`	- Скрывает или отображает элемент.
 - `setHide()`/`setHide()` - Устанавливает/возвращает видимость.
 - `toggleVisibility()`	- Переключает видимость.
+
+
+## Использование ProgressController
+`ProgressController` создаёт панель управления для экземпляра `ProgressCircle`.
+Принимает на вход контейнер, опционально содержащий экземпляр `ProgressCircle` или же создаст новый с базовыми настройками. 
+А также параметры для управления css.
+
+Базовая настройка:
+```
+const controller = new ProgressController(container)
+```
+
+Отдельное создание круговой панели:
+
+```
+const circle = new ProgressCircle(container)
+const controller = new ProgressController(container, circle, options)
+```
+В данном случае следует передовать один и тот же контейнер `container` для размещения.
+
+Настроить конфигурацию позволяет аргумент `options`.
+
+|     Параметр     |                     Описание                    | тип переменной |   Значение по умолчанию   |
+|:----------------:|:-----------------------------------------------:|----------------|:-------------------------:|
+|    `namespace`   |                Уникальный префикс               | String         |       'controllers'       |
+| `wrapperNamespace` |     Уникальный класс для общего контейнера      | String         |         'wrapper'         |
+|    `instanceId`    |          Идентификатор для js атрибута          | String         | progressCircle.instanceId |
+|     `styles`     | Содержит переменные для изменения внешнего вида | Object         |             {}            |
+
+В styles можно задать следующие параметры:
+
+| Параметр        | Описание                       | Значение по умолчанию |
+|-----------------|--------------------------------|-----------------------|
+| fontFamily      | Шрифт интерфейса               | 'Arial', sans-serif   |
+| fontSize        | Размер текста                  | 12px                  |
+| fontWeight      | Толщина шрифта                 | 500                   |
+| buttonWidth     | Ширина инпутов                 | 45px                  |
+| buttonHeight    | Высота инпутов                 | 30px                  |
+| buttonPadding   | Отступ бегунка тумблера        |          2px          |
+| tumblerOnColor  | Цвет активного переключателя   | rgb(0, 93, 255)       |
+| tumblerOffColor | Цвет неактивного переключателя | rgb(223, 230, 240)    |
+| switcherColor   | Цвет бегунка тумблера          | white                 |
+| borderColor     | Цвет границ полей ввода        | black                 |
+| transition      | Длительность обновления        |          0.3s         |
+
+### API для управления классом ProgressController
+
+Основное управление классом было скрыто чтобы не дублировать поведение предыдущего.
+
+ - `setValue(value)` - Устанавливает значение прогресса вручную.
+ - `unmount()`  - Удаляет контроллер и все обработчики событий.
+
+

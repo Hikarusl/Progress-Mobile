@@ -24,6 +24,8 @@ export class ProgressCircle {
     this._cacheElements();
     this._initCircle();
     this._applyState();
+
+
   }
 
 
