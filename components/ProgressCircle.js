@@ -7,7 +7,7 @@ export class ProgressCircle {
   constructor(container, options) {
     this.container = container;
     this.namespace = options?.namespace || 'progress';
-    this.instanceId = options.instanceId || `${this.namespace}-${Date.now()}`
+    this.instanceId = options?.instanceId || `${this.namespace}-${Date.now()}`
 
     this._state = {
       value: Number(options?.value ?? 30),

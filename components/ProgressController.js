@@ -13,14 +13,17 @@ export class ProgressController {
     if (!(container instanceof HTMLElement)) {
       throw new Error('Container must be a valid HTMLElement');
     }
-    if (!(progressCircle instanceof ProgressCircle)) {
-      throw new Error('Controller needs a progressCircle');
-    }
+
     this.container = container;
-    this.progress = progressCircle
     this.namespace = options?.namespace || 'controllers';
-    this.instanceId = options?.instanceId || progressCircle.instanceId
+    this.wrapperNamespace = options?.wrapperNamespace || 'wrapper';
     this.customStyles = options?.styles || {};
+
+    if (!progressCircle) {
+      progressCircle = new ProgressCircle(container)
+    }
+    this.progress = progressCircle;
+    this.instanceId = options?.instanceId || progressCircle.instanceId;
 
     this._injectStyles();
     this._render();
@@ -37,7 +40,39 @@ export class ProgressController {
 
     const style = document.createElement('style');
     style.id = styleId;
-    style.textContent = `       
+    style.textContent = ` 
+      .${this.wrapperNamespace} {
+        --font-family: ${this.customStyles.fontFamily || "'Arial', sans-serif"};
+        --font-size: ${this.customStyles.fontSize || '12px'};
+        --font-weight: ${this.customStyles.fontWeight || '500'};
+      
+        width: 100%;
+        height: 100%;
+        background: var(--color-bg);
+        padding: 20px;
+      
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 90px;
+      
+        font-family: var(--font-family), sans-serif ;
+        font-size: var(--font-size);
+        font-weight: var(--font-weight);
+      }
+      
+      @media (orientation: portrait) {
+        .${this.wrapperNamespace} {
+          flex-direction: column;
+      
+        }
+      }
+      
+      @media (orientation: landscape) {
+        .${this.wrapperNamespace} {
+          flex-direction: row;
+        }
+      }      
       .${this.namespace} {
         --input-width: ${this.customStyles.buttonWidth || '45px'};
         --input-height: ${this.customStyles.buttonHeight || '30px'};
@@ -131,46 +166,47 @@ export class ProgressController {
   }
 
   _render() {
+    this.container.classList.add(this.wrapperNamespace);
     const state = this.progress.getState();
     const { CONTAINER, VALUE_INPUT, ANIMATE_INPUT, HIDE_INPUT } = ProgressController.DATA_ATTRS;
 
     const html = `
-      <div class="${this.namespace}" ${CONTAINER}="${this.instanceId}">
-        <div class="${this.namespace}__field">
-          <input
-            id="progress-value"
-            class="${this.namespace}__input ${this.namespace}__input--value"
-            ${VALUE_INPUT}
-            type="number"
-            inputmode="numeric"
-            min="0" max="100"
-            value=${state.value}
-          />
-          <label class="${this.namespace}__label" for="progress-value">Value</label>
-        </div>
-        <div class="${this.namespace}__field">
-          <input 
-            class="${this.namespace}__input ${this.namespace}__input--switch" 
-            ${ANIMATE_INPUT}
-            id="toggle-animate" 
-            type="checkbox" 
-            role="switch"
-            ${state.animated ? 'checked' : ''}
+       <div class="${this.namespace}" ${CONTAINER}="${this.instanceId}">
+          <div class="${this.namespace}__field">
+            <input
+              id="progress-value"
+              class="${this.namespace}__input ${this.namespace}__input--value"
+              ${VALUE_INPUT}
+              type="number"
+              inputmode="numeric"
+              min="0" max="100"
+              value=${state.value}
             />
-          <label class="${this.namespace}__label" for="toggle-animate">Animate</label>
+            <label class="${this.namespace}__label" for="progress-value">Value</label>
+          </div>
+          <div class="${this.namespace}__field">
+            <input 
+              class="${this.namespace}__input ${this.namespace}__input--switch" 
+              ${ANIMATE_INPUT}
+              id="toggle-animate" 
+              type="checkbox" 
+              role="switch"
+              ${state.animated ? 'checked' : ''}
+              />
+            <label class="${this.namespace}__label" for="toggle-animate">Animate</label>
+          </div>
+          <div class="${this.namespace}__field">
+            <input 
+              class="${this.namespace}__input ${this.namespace}__input--switch" 
+              ${HIDE_INPUT}
+              id="toggle-hide" 
+              type="checkbox" 
+              role="switch"
+              ${state.hidden ? 'checked' : ''}
+              />
+            <label class="${this.namespace}__label" for="toggle-hide">Hide</label>
+          </div>
         </div>
-        <div class="${this.namespace}__field">
-          <input 
-            class="${this.namespace}__input ${this.namespace}__input--switch" 
-            ${HIDE_INPUT}
-            id="toggle-hide" 
-            type="checkbox" 
-            role="switch"
-            ${state.hidden ? 'checked' : ''}
-            />
-          <label class="${this.namespace}__label" for="toggle-hide">Hide</label>
-        </div>
-      </div>
     `;
 
     this.container.insertAdjacentHTML("beforeend", html);

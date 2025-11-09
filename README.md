@@ -55,9 +55,9 @@ const progressCircle = new ProgressCircle(container, {
 
 Методы API
 
-- `setValue(value: number)` -	Устанавливает значение прогресса (0–100). 
-- `getValue(): number`	- Возвращает текущее значение.
-- `setAnimated(animated: boolean)`	- Включает или выключает анимацию вращения.
+- `setValue(value)`/`getValue()` -	Устанавливает значение прогресса (0–100)/Возвращает текущее значение
+- `setAnimated(animated)`/`getAnimated()` - Устанавливает/возвращает состояние анимации.
 - `toggleAnimated()`	- Переключает состояние анимации.
-- `hide() / show()`	- Скрывает или отображает элемент.
+- `hide()` / `show()`	- Скрывает или отображает элемент.
+- `setHide()`/`setHide()` - Устанавливает/возвращает видимость.
 - `toggleVisibility()`	- Переключает видимость.
