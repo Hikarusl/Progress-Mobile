@@ -1,21 +1,27 @@
 export class ProgressCircle {
+  static DATA_ATTRS = {
+    CONTAINER: 'data-js-progress',
+    CIRCLE: 'data-js-progress-circle',
+  };
+
   constructor(container, options) {
     this.container = container;
-    this.namespace = options.namespace || 'progress';
+    this.namespace = options?.namespace || 'progress';
+    this.instanceId = options.instanceId || `${this.namespace}-${Date.now()}`
 
     this._state = {
-      value: options.value ?? 30,
-      animated: options.animated ?? false,
-      hidden: options.hidden ?? false
+      value: Number(options?.value ?? 30),
+      animated: options?.animated ?? false,
+      hidden: options?.hidden ?? false
     }
 
-    this.customStyles = options.styles || {};
+    this.customStyles = options?.styles || {};
     this.radius = 45 ; // from viewBox
     this.circumference = 2 * Math.PI * this.radius;
 
     this._injectStyles();
     this._render();
-    this._cacheElements()
+    this._cacheElements();
     this._initCircle();
     this._applyState();
   }
@@ -30,7 +36,7 @@ export class ProgressCircle {
     const style = document.createElement('style');
     style.id = styleId;
     style.textContent = `
-      [data-component="${this.namespace}"] {
+      .${this.namespace} {
         --progress-color: ${this.customStyles.color || 'rgb(0, 93, 255)'};
         --progress-bg-color: ${this.customStyles.bgColor || 'rgb(238, 243, 246)'};
         --progress-radius: ${this.customStyles.radius || '120px'};
@@ -46,24 +52,24 @@ export class ProgressCircle {
         width: var(--progress-radius); 
         aspect-ratio: 1;
       }
-      [data-component="${this.namespace}"].${this.namespace}--hidden {
+      .${this.namespace}--hidden {
         opacity: 0;
         pointer-events: none;
       }
 
-      [data-component="${this.namespace}"] .${this.namespace}__ring {
+      .${this.namespace}__ring {
         width: 100%;                        
         height: 100%;
         display: block;
       }
 
-      [data-component="${this.namespace}"] .${this.namespace}__ring-background {
+      .${this.namespace}__ring-background {
         fill: none;
         stroke: var(--progress-bg-color);
         stroke-width: var(--progress-width);
       }
-
-      [data-component="${this.namespace}"] .${this.namespace}__ring-circle {
+      
+      .${this.namespace}__ring-circle {
         fill: transparent;
         stroke: var(--progress-color);
         stroke-width: var(--progress-width);
@@ -73,7 +79,7 @@ export class ProgressCircle {
         will-change: stroke-dashoffset;
       }
 
-      [data-component="${this.namespace}"].${this.namespace}--animated .${this.namespace}__ring-circle {
+      .${this.namespace}--animated .${this.namespace}__ring-circle {
         animation: ${this.namespace}-spin var(--progress-animation-speed) linear infinite;
       }
 
@@ -88,16 +94,21 @@ export class ProgressCircle {
   }
 
   _render() {
+    const {CONTAINER, CIRCLE} = ProgressCircle.DATA_ATTRS;
     const html = `
       <div 
         class="${this.namespace}" 
-        data-component="${this.namespace}"
+        ${CONTAINER}="${this.instanceId}"
         role="progressbar" 
         aria-valuenow="${this._state.value}" 
         aria-valuemin="0" 
         aria-valuemax="100"
         aria-label="Progress indicator">
-        <svg class="${this.namespace}__ring" viewBox="0 0 100 100" aria-hidden="true">
+        <svg 
+          class="${this.namespace}__ring" 
+          viewBox="0 0 100 100" 
+          aria-hidden="true"
+          >
           <circle 
             class="${this.namespace}__ring-background" 
             cx="50" 
@@ -106,6 +117,7 @@ export class ProgressCircle {
           />
           <circle 
             class="${this.namespace}__ring-circle" 
+            ${CIRCLE}
             cx="50" 
             cy="50" 
             r="${this.radius}"
@@ -118,8 +130,10 @@ export class ProgressCircle {
   }
 
   _cacheElements() {
-    this.element = this.container.querySelector(`[data-component="${this.namespace}"]`);
-    this.circle = this.element.querySelector(`.${this.namespace}__ring-circle`);
+    const {CONTAINER, CIRCLE} = ProgressCircle.DATA_ATTRS;
+
+    this.element = this.container.querySelector(`[${CONTAINER}="${this.instanceId}"]`);
+    this.circle = this.element.querySelector(`[${CIRCLE}]`);
 
     if (!this.element || !this.circle) {
       throw new Error('Failed to create component DOM structure');
@@ -164,7 +178,7 @@ export class ProgressCircle {
   }
 
   setValue(value) {
-    this._state.value = value;
+    this._state.value = Number(value);
     this._updateProgress();
     return this;
   }
@@ -177,6 +191,10 @@ export class ProgressCircle {
     this._state.animated = Boolean(animated);
     this._updateAnimation();
     return this;
+  }
+
+  getAnimated() {
+    return this._state.animated;
   }
 
   toggleAnimated() {
@@ -195,8 +213,22 @@ export class ProgressCircle {
     return this;
   }
 
+  setHide(hide) {
+    this._state.hidden = Boolean(hide);
+    this._updateVisibility();
+    return this;
+  }
+
+  getHide() {
+    return this._state.hidden;
+  }
+
   toggleVisibility() {
     return this._state.hidden ? this.show() : this.hide();
+  }
+
+  getState() {
+    return this._state;
   }
 }
 
