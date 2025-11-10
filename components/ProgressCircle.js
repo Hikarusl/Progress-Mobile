@@ -10,7 +10,7 @@ export class ProgressCircle {
     this.instanceId = options?.instanceId || `${this.namespace}-${Date.now()}`
 
     this._state = {
-      value: Number(options?.value ?? 30),
+      value: (this._validateValue(options?.value) ?? 30),
       animated: options?.animated ?? false,
       hidden: options?.hidden ?? false
     }
@@ -26,6 +26,9 @@ export class ProgressCircle {
     this._applyState();
 
 
+  }
+  _validateValue(value) {
+    return Math.max(0, Math.min(100, value));
   }
 
 
@@ -180,7 +183,7 @@ export class ProgressCircle {
   }
 
   setValue(value) {
-    this._state.value = Number(value);
+    this._state.value = this._validateValue(value);
     this._updateProgress();
     return this;
   }
