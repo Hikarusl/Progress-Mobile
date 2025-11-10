@@ -10,7 +10,7 @@ export class ProgressCircle {
     this.instanceId = options?.instanceId || `${this.namespace}-${Date.now()}`
 
     this._state = {
-      value: (this._validateValue(options?.value) ?? 30),
+      value: this.validateValue(options?.value),
       animated: options?.animated ?? false,
       hidden: options?.hidden ?? false
     }
@@ -27,8 +27,10 @@ export class ProgressCircle {
 
 
   }
-  _validateValue(value) {
-    return Math.max(0, Math.min(100, value));
+  validateValue(value) {
+    const num = Number(value);
+    if (isNaN(num)) return 0;
+    return Math.max(0, Math.min(100, num));
   }
 
 
@@ -183,7 +185,7 @@ export class ProgressCircle {
   }
 
   setValue(value) {
-    this._state.value = this._validateValue(value);
+    this._state.value = this.validateValue(value);
     this._updateProgress();
     return this;
   }

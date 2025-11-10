@@ -33,7 +33,7 @@ circle
 | Параметр  |                    Описание                     | тип переменной | Значение по умолчанию |
 |:---------:|:-----------------------------------------------:|----------------|:---------------------:|
 | `namespace` | Уникальный префикс                              | String         |       progress        |
-|   `value`   | Значение на блоке                               | Number         |          30           |
+|   `value`   | Значение на блоке                               | Number         |           0           |
 | `animated`  | Включена ли анимация                            | Boolean        |         false         |
 |  `hidden`   | Отвечает за скрытие элемента                    | Boolean        |         false         |
 |  `styles`   | Содержит переменные для изменения внешнего вида | Object         |          {}           |
@@ -113,6 +113,7 @@ const controller = new ProgressController(container, circle, options)
 | tumblerOffColor | Цвет неактивного переключателя | rgb(223, 230, 240)    |
 | switcherColor   | Цвет бегунка тумблера          | white                 |
 | borderColor     | Цвет границ полей ввода        | black                 |
+| focusBorder     | Значение box-shadow для состояния focus | 0 0 0 3px rgba(74, 144, 226, 0.3)|
 | transition      | Длительность обновления        |          0.3s         |
 
 ### API для управления классом ProgressController

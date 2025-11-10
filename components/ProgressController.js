@@ -81,8 +81,10 @@ export class ProgressController {
         --color-tumbler-on: ${this.customStyles.tumblerOnColor || 'rgb(0, 93, 255)'};
         --color-tumbler-off: ${this.customStyles.tumblerOffColor || 'rgb(223, 230, 240)'};
         --color-switcher: ${this.customStyles.switcherColor || 'rgb(255, 255, 255)'};
+        --focus-border: ${this.customStyles.focusBorder || '0 0 0 3px rgba(74, 144, 226, 0.3)'}
         
         --transition-duration: ${this.customStyles.transition || '0.3s'};
+        
       
         display: grid;
         justify-content: center;
@@ -124,6 +126,10 @@ export class ProgressController {
         padding: 0;
         margin: 0;
         border-radius: 16px;
+      }
+      
+      .${this.namespace}__input:focus {
+        box-shadow: var(--focus-border);
       }
       
       .${this.namespace}__label {
@@ -240,13 +246,15 @@ export class ProgressController {
   }
 
   setValue(value) {
-    this.valueInput.value = value;
-    this.progress.setValue(value);
+    const validValue = this.progress.validateValue(value);
+
+    this.valueInput.value = validValue;
+    this.progress.setValue(validValue);
   }
   _handleValueInput(event) {
     const value = event.target.value;
     if (value === '') return
-    this.progress.setValue(value);
+    this.setValue(value);
   }
   _handleValueKeydown(event) {
     const currentValue = this.progress.getValue();
