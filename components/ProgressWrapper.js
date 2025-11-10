@@ -32,7 +32,7 @@ export class ProgressWrapper {
   _injectStyles() {
     addStyles(
       `${this.namespace}-styles-${this.instanceId}`,
-      getWrapperStyles(this.namespace, this)
+      getWrapperStyles(this.namespace, this.customStyles),
     );
   }
 

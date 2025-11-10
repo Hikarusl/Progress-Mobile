@@ -19,6 +19,11 @@ function init() {
     {
       state: {
         value: 89
+      },
+      styles: {
+        fontFamily: 'inherit',
+        fontSize: 'inherit',
+        fontWeight: 'inherit',
       }
     });
   }
