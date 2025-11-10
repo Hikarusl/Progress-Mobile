@@ -1,7 +1,7 @@
 import {addStyles} from "../core/AddStyles.js";
 import {getControllerTemplate} from "../templates/controllerTemplate.js";
 import {getControllerStyles} from "../styles/controllerStyle.js";
-import {ProgressState} from "../core/ProgressState";
+import {ProgressState} from "../core/ProgressState.js";
 
 export class ProgressController {
 
@@ -39,7 +39,7 @@ export class ProgressController {
     this.container.innerHTML = html;
 
     this._cacheElements();
-    this.update(this._state);
+    this.update();
     this._bindEvents();
 
     return this.container;
@@ -58,7 +58,7 @@ export class ProgressController {
     }
   }
 
-  update(state) {
+  update(state = this._state) {
     this.valueInput.value = state.getValue();
     this.animateToggle.checked = state.getAnimated();
     this.hideToggle.checked = state.getHidden();
@@ -114,6 +114,14 @@ export class ProgressController {
     this.valueInput = null;
     this.animateToggle = null;
     this.hideToggle = null;
-    this.progress = null;
+  }
+
+  getInfo() {
+    return {
+      namespace: this.namespace,
+      instanceId: this.instanceId,
+      state: this._state.getState(),
+      element: this.element,
+    };
   }
 }

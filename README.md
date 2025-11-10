@@ -72,6 +72,8 @@ const circle = new ProgressWrapper(container, {
 - `getCircle` - возврящает экземпляр `ProgressCircle`
 - `getController` - возврящает экземпляр `ProgressControllers`
 - `getState` - возврящает обьект состояния(можно управлять UI)
+- `getInfo()`- возврящает namespace, instanceId, state, element
+- `unmount()`
 
 ## Использование ProgressCircle
 
@@ -102,6 +104,9 @@ const circle = new ProgressWrapper(container, {
 Публичные методы
 `render() : htmlNode`
 `update(state: ProgressState)`
+`unmount()`
+`getInfo()`- возврящает namespace, instanceId, state, element
+
 
 ## Использование ProgressController
 `ProgressController` создаёт UI панель управления.
@@ -133,5 +138,7 @@ const circle = new ProgressWrapper(container, {
 `render() : htmlNode`
 `update(state: ProgressState)`
 `unmount()`
+`getInfo()`- возврящает namespace, instanceId, state, element
+
 
 

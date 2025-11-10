@@ -42,7 +42,7 @@ export class ProgressCircle {
 
     this._cacheElements();
     this._initCircle();
-    this.update(this._state);
+    this.update();
 
     return this.container;
   }
@@ -65,7 +65,7 @@ export class ProgressCircle {
     this.circle.style.strokeDashoffset = `${this.circumference}`;
   }
 
-  update(state) {
+  update(state = this._state) {
     // Добавить проверочку
     this._updateProgress(state.getValue());
     this._updateAnimation(state.getAnimated());
@@ -97,6 +97,23 @@ export class ProgressCircle {
     }
   }
 
+  unmount() {
+    if (this.element && this.element.parentNode) {
+      this.element.parentNode.removeChild(this.element);
+    }
+
+    this.element = null;
+    this.circle = null;
+  }
+
+  getInfo() {
+    return {
+      namespace: this.namespace,
+      instanceId: this.instanceId,
+      state: this._state.getState(),
+      element: this.element,
+    };
+  }
 }
 
 

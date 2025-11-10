@@ -64,7 +64,26 @@ export class ProgressWrapper {
     };
   }
 
+  unmount() {
+    this.circle.unmount();
+    this.controller.unmount();
+
+    if (this.container && this.container.parentNode) {
+      this.container.parentNode.removeChild(this.container);
+    }
+
+    this.container = null;
+  }
+
   getCircle() { return this.circle; }
   getController() { return this.controller; }
   getState() { return this.state; }
+  getInfo() {
+    return {
+      namespace: this.namespace,
+      instanceId: this.instanceId,
+      state: this.state.getState(),
+      element: this.element,
+    };
+  }
 }
