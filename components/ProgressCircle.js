@@ -1,139 +1,50 @@
+import {addStyles} from "../core/AddStyles.js";
+import {getCircleTemplate} from "../templates/circleTemplate.js";
+import {getCircleStyles} from "../styles/circleStyle.js";
+import {ProgressState} from "../core/ProgressState.js";
+
 export class ProgressCircle {
   static DATA_ATTRS = {
     CONTAINER: 'data-js-progress',
     CIRCLE: 'data-js-progress-circle',
   };
 
-  constructor(container, options) {
-    this.container = container;
+  constructor({state, options}) {
+     if (!(state instanceof ProgressState)) {
+       throw new Error('Need a state object from ProgressState');
+     }
+
+    this.container = null;
     this.namespace = options?.namespace || 'progress';
-    this.instanceId = options?.instanceId || `${this.namespace}-${Date.now()}`
-
-    this._state = {
-      value: this.validateValue(options?.value),
-      animated: options?.animated ?? false,
-      hidden: options?.hidden ?? false
-    }
-
+    this.instanceId = options?.instanceId || `${this.namespace}-${Date.now()}`;
     this.customStyles = options?.styles || {};
+
+    this._state = state
+
     this.radius = 45 ; // from viewBox
     this.circumference = 2 * Math.PI * this.radius;
 
     this._injectStyles();
-    this._render();
-    this._cacheElements();
-    this._initCircle();
-    this._applyState();
-
-
   }
-  validateValue(value) {
-    const num = Number(value);
-    if (isNaN(num)) return 0;
-    return Math.max(0, Math.min(100, num));
-  }
-
 
   _injectStyles() {
-    const styleId = `${this.namespace}-styles`;
-    if (document.getElementById(styleId)) {
-      return;
-    }
-
-    const style = document.createElement('style');
-    style.id = styleId;
-    style.textContent = `
-      .${this.namespace} {
-        --progress-color: ${this.customStyles.color || 'rgb(0, 93, 255)'};
-        --progress-bg-color: ${this.customStyles.bgColor || 'rgb(238, 243, 246)'};
-        --progress-radius: ${this.customStyles.radius || '120px'};
-        --progress-width: ${this.customStyles.width || '10px'};
-        --progress-animation-speed: ${this.customStyles.animationSpeed || '1s'};
-        --progress-transition: ${this.customStyles.transition || '0.3s'};
-        
-        display: inline-flex;
-        background-color: inherit;
-        justify-content: center;
-        align-items: center;
-        position: relative;
-        width: var(--progress-radius); 
-        aspect-ratio: 1;
-      }
-      .${this.namespace}--hidden {
-        opacity: 0;
-        pointer-events: none;
-      }
-
-      .${this.namespace}__ring {
-        width: 100%;                        
-        height: 100%;
-        display: block;
-      }
-
-      .${this.namespace}__ring-background {
-        fill: none;
-        stroke: var(--progress-bg-color);
-        stroke-width: var(--progress-width);
-      }
-      
-      .${this.namespace}__ring-circle {
-        fill: transparent;
-        stroke: var(--progress-color);
-        stroke-width: var(--progress-width);
-        transform: rotate(-90deg);
-        transform-origin: 50% 50%;
-        transition: stroke-dashoffset var(--progress-transition) ease;
-        will-change: stroke-dashoffset;
-      }
-
-      .${this.namespace}--animated .${this.namespace}__ring-circle {
-        animation: ${this.namespace}-spin var(--progress-animation-speed) linear infinite;
-      }
-
-
-      @keyframes ${this.namespace}-spin {
-        from { transform: rotate(-90deg); }
-        to { transform: rotate(270deg); }
-      }
-    `;
-
-    document.head.appendChild(style);
+    addStyles(
+      `${this.namespace}-styles-${this.instanceId}`,
+      getCircleStyles(this.namespace, this.customStyles)
+  )
   }
 
-  _render() {
-    const {CONTAINER, CIRCLE} = ProgressCircle.DATA_ATTRS;
-    const html = `
-      <div 
-        class="${this.namespace}" 
-        ${CONTAINER}="${this.instanceId}"
-        role="progressbar" 
-        aria-valuenow="${this._state.value}" 
-        aria-valuemin="0" 
-        aria-valuemax="100"
-        aria-label="Progress indicator">
-        <svg 
-          class="${this.namespace}__ring" 
-          viewBox="0 0 100 100" 
-          aria-hidden="true"
-          >
-          <circle 
-            class="${this.namespace}__ring-background" 
-            cx="50" 
-            cy="50" 
-            r="${this.radius}" 
-          />
-          <circle 
-            class="${this.namespace}__ring-circle" 
-            ${CIRCLE}
-            cx="50" 
-            cy="50" 
-            r="${this.radius}"
-          />
-        </svg>
-      </div>
-    `;
+  render() {
+    this.container = document.createElement('div');
 
-    this.container.insertAdjacentHTML("afterbegin", html);
+    const html = getCircleTemplate(this.instanceId ,this.namespace, ProgressCircle.DATA_ATTRS);
+    this.container.innerHTML = html;
+
+    this._cacheElements();
+    this._initCircle();
+    this.update(this._state);
+
+    return this.container;
   }
 
   _cacheElements() {
@@ -154,28 +65,30 @@ export class ProgressCircle {
     this.circle.style.strokeDashoffset = `${this.circumference}`;
   }
 
-  _applyState() {
-    this._updateProgress();
-    this._updateAnimation();
-    this._updateVisibility();
+  update(state) {
+    // Добавить проверочку
+    this._updateProgress(state.getValue());
+    this._updateAnimation(state.getAnimated());
+    this._updateVisibility(state.getHidden());
   }
 
-  _updateProgress() {
-    const offset = this.circumference *  (1 - this._state.value / 100);
+  _updateProgress(value) {
+    // if (this._state.value === value) return
+    const offset = this.circumference *  (1 - value / 100);
     this.circle.style.strokeDashoffset = offset;
-    this.element.setAttribute('aria-valuenow', this._state.value);
+    this.element.setAttribute('aria-valuenow', value);
   }
 
-  _updateAnimation() {
-    if (this._state.animated) {
+  _updateAnimation(animated) {
+    if (animated) {
       this.element.classList.add(`${this.namespace}--animated`);
     } else {
       this.element.classList.remove(`${this.namespace}--animated`);
     }
   }
 
-  _updateVisibility() {
-    if (this._state.hidden) {
+  _updateVisibility(hidden) {
+    if (hidden) {
       this.element.classList.add(`${this.namespace}--hidden`);
       this.element.setAttribute('aria-hidden', 'true');
     } else {
@@ -184,59 +97,6 @@ export class ProgressCircle {
     }
   }
 
-  setValue(value) {
-    this._state.value = this.validateValue(value);
-    this._updateProgress();
-    return this;
-  }
-
-  getValue() {
-    return this._state.value;
-  }
-
-  setAnimated(animated) {
-    this._state.animated = Boolean(animated);
-    this._updateAnimation();
-    return this;
-  }
-
-  getAnimated() {
-    return this._state.animated;
-  }
-
-  toggleAnimated() {
-    return this.setAnimated(!this._state.animated);
-  }
-
-  hide() {
-    this._state.hidden = true;
-    this._updateVisibility();
-    return this;
-  }
-
-  show() {
-    this._state.hidden = false;
-    this._updateVisibility();
-    return this;
-  }
-
-  setHide(hide) {
-    this._state.hidden = Boolean(hide);
-    this._updateVisibility();
-    return this;
-  }
-
-  getHide() {
-    return this._state.hidden;
-  }
-
-  toggleVisibility() {
-    return this._state.hidden ? this.show() : this.hide();
-  }
-
-  getState() {
-    return this._state;
-  }
 }
 
 
